@@ -12,7 +12,7 @@ The chat runs on the visitor's own AI account, so the page has no server and no 
 
 ## Run it
 
-1. Create a site key at https://plan.tensorpass.app/sites and put it in `index.html` in place of `tpk_...`.
+1. The site key in `index.html` works on https://faimi33.github.io and on localhost. For another domain, create your own at https://plan.tensorpass.app/sites.
 2. Serve the folder, for example `python3 -m http.server 8000`, and open http://localhost:8000.
 3. Open the chat and ask "How do I say thank you?"
 
