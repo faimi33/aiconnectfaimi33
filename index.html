@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Swahili Phrasebook</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; line-height: 1.5; color: #1c1c1c; }
+    h1 { margin-bottom: 4px; }
+    p.lead { color: #555; margin-top: 0; }
+    table { border-collapse: collapse; width: 100%; margin-top: 24px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #ddd; }
+    th { background: #f4f4f4; }
+  </style>
+</head>
+<body>
+  <h1>Swahili Phrasebook</h1>
+  <p class="lead">Everyday Swahili phrases. Open the chat in the corner and ask, for example, "How do I say thank you?"</p>
+
+  <!-- The table is filled by the script below from the PHRASES list. -->
+  <table>
+    <thead><tr><th>English</th><th>Swahili</th></tr></thead>
+    <tbody id="phrases"></tbody>
+  </table>
+
+  <!-- The chat. "system" tells the AI how to behave on this page. -->
+  <aiconnect-chat variant="popup" credit
+    system="You are a Swahili phrasebook. Search the phrasebook before you answer. If a phrase is not in it, say so."></aiconnect-chat>
+
+  <script>
+    // 1. The data: one list, used by both the table and the chat.
+    const PHRASES = [
+      { english: 'Hello', swahili: 'Habari' },
+      { english: 'How are you?', swahili: 'Habari yako?' },
+      { english: 'I am fine', swahili: 'Nzuri' },
+      { english: 'Thank you', swahili: 'Asante' },
+      { english: 'Thank you very much', swahili: 'Asante sana' },
+      { english: 'Please', swahili: 'Tafadhali' },
+      { english: 'Welcome', swahili: 'Karibu' },
+      { english: 'Goodbye', swahili: 'Kwaheri' },
+      { english: 'Yes', swahili: 'Ndiyo' },
+      { english: 'No', swahili: 'Hapana' },
+      { english: 'Sorry', swahili: 'Pole' },
+      { english: 'How much is this?', swahili: 'Hii ni bei gani?' },
+      { english: 'Water', swahili: 'Maji' },
+      { english: 'Food', swahili: 'Chakula' },
+      { english: 'Friend', swahili: 'Rafiki' },
+    ];
+
+    // 2. Draw the table: one row per phrase.
+    const tbody = document.getElementById('phrases');
+    for (const phrase of PHRASES) {
+      const row = document.createElement('tr');
+      const english = document.createElement('td');
+      const swahili = document.createElement('td');
+      english.textContent = phrase.english;
+      swahili.textContent = phrase.swahili;
+      row.append(english, swahili);
+      tbody.append(row);
+    }
+
+    // 3. The search: keep the phrases whose English or Swahili text contains the words.
+    function searchPhrases(query) {
+      const words = String(query).toLowerCase();
+      return PHRASES.filter((phrase) =>
+        `${phrase.english} ${phrase.swahili}`.toLowerCase().includes(words));
+    }
+
+    // 4. Give the chat one tool. listTools describes it to the AI,
+    //    callTool runs it when the AI asks and returns the result as text.
+    document.querySelector('aiconnect-chat').tools = {
+      async listTools() {
+        return [{
+          name: 'search_phrases',
+          description: 'Find the phrases of the phrasebook whose English or Swahili text holds the words.',
+          inputSchema: {
+            type: 'object',
+            properties: { query: { type: 'string', description: 'A word or short phrase in English or Swahili' } },
+            required: ['query'],
+          },
+        }];
+      },
+      async callTool(name, args) {
+        if (name !== 'search_phrases') {
+          throw new Error(`Unknown tool ${name}`);
+        }
+        return JSON.stringify(searchPhrases(args.query));
+      },
+    };
+  </script>
+
+  <!-- 5. The AI Connect script. Replace tpk_... with your own site key. -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js"
+    data-site-key="tpk_..." defer></script>
+</body>
+</html>
